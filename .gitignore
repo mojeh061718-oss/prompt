@@ -1,0 +1,8 @@
+# Test scaffolding (not part of the app)
+node_modules/
+package.json
+package-lock.json
+
+# Downloaded / generated build inputs (regenerate via build/ scripts)
+build/wn31.tar.gz
+build/dict/

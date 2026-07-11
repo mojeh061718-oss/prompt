@@ -1,0 +1,117 @@
+{
+  "version": "1.0",
+  "sections": [
+    {
+      "id": "anatomy",
+      "group": "Fundamentals",
+      "title": "The anatomy of a strong prompt",
+      "tags": ["basics", "structure", "composition", "checklist"],
+      "body": "Almost every good image prompt answers the same questions in roughly this order. Think of it as slots to fill, not a rigid template:\n\n1. **Subject** — who or what is the focus. Be concrete: 'a weathered fishing boat' beats 'a boat'.\n2. **Action / pose** — what the subject is doing ('leaning against a railing', 'mid-stride').\n3. **Setting / environment** — where it happens, and the props that sell it.\n4. **Composition & framing** — shot type (close-up, wide, aerial), rule-of-thirds, foreground/background, depth.\n5. **Lighting** — direction, quality, time of day. This is the single biggest lever on mood.\n6. **Color & mood** — palette, temperature, atmosphere ('muted teal and rust', 'melancholic').\n7. **Style / medium** — photograph, oil painting, 3D render, specific film stock or artistic movement.\n8. **Technical / camera** — lens, aperture, film grain, render engine.\n\nYou rarely need all eight. Start with subject + setting + lighting + style, then add detail only where the model is guessing wrong.",
+      "example": "low-angle wide shot of a weathered wooden fishing boat moored at a misty harbor at dawn, soft golden backlight, calm reflective water, muted teal and amber palette, 35mm film photograph, shallow depth of field"
+    },
+    {
+      "id": "specificity",
+      "group": "Fundamentals",
+      "title": "Specificity beats adjectives",
+      "tags": ["basics", "detail", "descriptors"],
+      "body": "Vague intensifiers ('very beautiful', 'amazing', 'highly detailed') do far less than concrete nouns and named techniques. The model has strong associations for real-world terms — camera models, art movements, lighting setups, specific materials — and weak ones for hype words.\n\n- Weak: 'a pretty forest, very detailed, beautiful lighting'\n- Strong: 'a temperate rainforest, moss-covered fallen logs, shafts of morning light through fog, backlit ferns'\n\nWhen you're stuck on a word, this is exactly where the Thesaurus and Reword tabs help: swap a flat adjective for a precise one, or generate several concrete alternatives to a term the model renders poorly.",
+      "example": "instead of 'epic mountain, stunning' -> 'jagged granite peak above a glacial valley, low sun raking across snow, long blue shadows, distant alpenglow'"
+    },
+    {
+      "id": "sd15-basics",
+      "group": "Stable Diffusion 1.5",
+      "title": "How SD 1.5 reads a prompt",
+      "tags": ["sd1.5", "stable diffusion", "tokens", "clip", "weighting"],
+      "body": "SD 1.5 uses a CLIP text encoder with a **75-token working window** (chunks of 75; many UIs concatenate multiple chunks but the first ~75 tokens carry the most weight). Practical consequences:\n\n- **Front-load what matters.** Words earlier in the prompt tend to have more influence. Put your subject and key style terms first.\n- **Comma-separated tags work well.** SD 1.5 was trained on caption/tag data, so 'tag soup' (short comma-separated phrases) is a legitimate and effective style, unlike newer natural-language models.\n- **Token budget is real.** Very long prompts dilute. If everything is emphasized, nothing is.\n\nSD 1.5's native resolution is **512x512**. Going far beyond that in one pass causes duplication artifacts (two heads, repeated limbs). Generate near 512 and upscale, or use hires-fix.",
+      "example": "photo of a red vintage car, chrome details, city street at night, neon reflections, cinematic lighting, 50mm, shallow depth of field"
+    },
+    {
+      "id": "sd15-weighting",
+      "group": "Stable Diffusion 1.5",
+      "title": "Attention weighting syntax",
+      "tags": ["sd1.5", "weighting", "emphasis", "syntax", "automatic1111"],
+      "body": "Most SD 1.5 front-ends (AUTOMATIC1111, Forge, ComfyUI, InvokeAI) support inline emphasis:\n\n- `(word)` — multiply attention by 1.1\n- `((word))` — stack, ~1.21\n- `(word:1.3)` — explicit weight (above 1 = stronger, below 1 = weaker)\n- `[word]` — reduce attention (~0.9) in A1111 syntax\n\nUseful range is roughly **0.5 to 1.5**. Past ~1.6 you usually get fried, oversaturated, or deep-fried results. If a concept is being ignored, nudge it to 1.2 before going higher. If two concepts fight, lower the loser rather than only raising the winner.",
+      "example": "a (stormy:1.3) sky over a quiet village, (warm lit windows:1.2), rain, [oversaturated:0.8]"
+    },
+    {
+      "id": "sd15-negative",
+      "group": "Stable Diffusion 1.5",
+      "title": "Negative prompts",
+      "tags": ["sd1.5", "negative prompt", "quality", "cleanup"],
+      "body": "SD 1.5 leans heavily on negative prompts — terms describing what you do NOT want. They steer the model away from failure modes.\n\nCommon quality negatives: `lowres, blurry, jpeg artifacts, watermark, text, signature, cropped, out of frame, deformed, extra fingers, extra limbs, bad anatomy, bad hands`.\n\nDon't overload it — a giant boilerplate negative can flatten your image. Add negatives to fix *specific* problems you actually see. If hands are fine, you don't need hand negatives.",
+      "example": "Negative: blurry, lowres, watermark, text, deformed hands, extra fingers, bad anatomy, cropped"
+    },
+    {
+      "id": "sd15-params",
+      "group": "Stable Diffusion 1.5",
+      "title": "Samplers, steps, and CFG",
+      "tags": ["sd1.5", "sampler", "cfg", "steps", "settings"],
+      "body": "The three knobs that most change output for a fixed prompt:\n\n- **Steps** — how many denoising iterations. 20-30 is the sweet spot for most SD 1.5 samplers. More steps rarely helps past ~40 and wastes time.\n- **CFG scale (guidance)** — how strictly the model follows the prompt. **6-9** is the usual range. Low CFG (3-5) is looser/more creative and softer; high CFG (11+) is rigid, often oversaturated and harsh.\n- **Sampler** — `DPM++ 2M Karras` and `Euler a` are reliable defaults. 'a' (ancestral) samplers keep adding noise and can shift composition run-to-run; non-ancestral converge more predictably.\n\nSeed locks randomness. Fix the seed to iterate on one composition while you tweak wording.",
+      "example": "Sampler: DPM++ 2M Karras | Steps: 28 | CFG: 7 | Seed: 12345 (locked while tuning the prompt)"
+    },
+    {
+      "id": "sd15-extras",
+      "group": "Stable Diffusion 1.5",
+      "title": "LoRAs, embeddings, ControlNet, IP-Adapter",
+      "tags": ["sd1.5", "lora", "controlnet", "ip-adapter", "embedding", "img2img"],
+      "body": "Beyond text, SD 1.5's ecosystem gives you structural control — this is the real answer to 'recreate a scene from a reference':\n\n- **img2img** — feed a reference image, set *denoising strength* (0.3 keeps most of it, 0.7 reinvents it). Low denoise = faithful reproduction with style changes.\n- **ControlNet** — condition on structure extracted from a reference: `canny`/`lineart` (edges), `depth` (3D layout), `openpose` (body pose), `scribble`. This reproduces *composition and pose* precisely while you restyle freely with the prompt.\n- **IP-Adapter** — transfers the overall look/subject of a reference image as a soft conditioning, blended with your text.\n- **LoRA** — a small add-on model for a specific style, character, or object. Invoked like `<lora:name:0.8>`; the 0.8 is strength.\n- **Textual-inversion embeddings** — a single trained token (often used as reusable quality/style negatives).\n\nCombine them: ControlNet-depth for layout + IP-Adapter for palette + a style LoRA + your text for the details.",
+      "example": "img2img (denoise 0.45) + ControlNet openpose from the reference -> same pose & framing, new style from the prompt"
+    },
+    {
+      "id": "nano-basics",
+      "group": "Nano Banana",
+      "title": "Nano Banana speaks natural language",
+      "tags": ["nano banana", "gemini", "google", "natural language", "conversational"],
+      "body": "'Nano Banana' is the nickname for Google's Gemini native image model (Gemini 2.5 Flash Image family). It behaves very differently from SD 1.5:\n\n- **Write full sentences, not tags.** Describe the scene the way you'd brief a photographer: 'A cozy bookstore cafe on a rainy afternoon. Warm lamplight, a cat asleep on a stack of books by the window, steam rising from a coffee cup.'\n- **It's conversational and editable.** You can iterate by asking for changes in follow-up turns: 'make it evening', 'add a second chair', 'keep everything the same but change the mug to red.'\n- **It reasons about your intent**, so state goals, not just keywords: 'a clean product shot suitable for a website hero banner.'\n- **Weighting syntax like (word:1.2) does nothing here** — that's SD-only. Emphasize with plain language: 'the most important element is...'.",
+      "example": "A minimalist Scandinavian living room bathed in soft morning light, a single olive-green armchair by a large window, oak floors, a few trailing plants, calm and airy mood, shot like an interior-design magazine"
+    },
+    {
+      "id": "nano-editing",
+      "group": "Nano Banana",
+      "title": "Editing and consistency with Nano Banana",
+      "tags": ["nano banana", "gemini", "editing", "consistency", "reference", "multi-image"],
+      "body": "Nano Banana's real strength is **image editing and consistency**, which makes it strong for recreating and iterating on scenes:\n\n- **Reference-guided edits.** Provide one or more images and describe the change. It preserves identity, layout, and lighting far better than raw text-to-image.\n- **Character / product consistency.** You can keep the same subject across many scenes — 'the same character, now sitting at a desk.'\n- **Multi-image composition.** Give it several inputs ('use the pose from image 1, the outfit from image 2, the background from image 3') and describe how to combine them.\n- **Targeted changes.** 'Change only the sky to overcast; leave the foreground untouched' works because it edits rather than regenerating from scratch.\n\nFor recreating a reference scene: supply the reference, then describe precisely what to keep and what to change.",
+      "example": "Using this reference photo, keep the exact composition and lighting, but replace the empty table with a rustic breakfast spread. Match the existing warm morning light and shadows."
+    },
+    {
+      "id": "recreate",
+      "group": "Recreating scenes",
+      "title": "A workflow for matching a reference image",
+      "tags": ["reference", "recreate", "workflow", "composition", "img2img", "controlnet"],
+      "body": "To reproduce the look of a reference image, describe it in layers and use structural conditioning where available:\n\n1. **Read the reference like a shot list.** Note framing (shot type, angle), lighting (direction, hardness, time of day), palette, lens feel (wide vs compressed), and mood — separately.\n2. **Write each layer explicitly** in your prompt rather than saying 'like this image.'\n3. **Lock structure with tooling** where you can: ControlNet depth/pose/lineage for layout, or img2img at low denoise for a faithful base, or Nano Banana's reference editing.\n4. **Iterate one variable at a time.** Fix the seed (SD) or edit conversationally (Nano Banana). Change lighting OR composition OR palette per iteration so you can tell what helped.\n5. **Use the Reword tab** when a term isn't landing — a reference 'overcast' look might read better as 'diffuse, flat, soft-shadowed, silver light.'\n\nDescribing *why* a reference looks the way it does (soft light because overcast; compressed background because long lens) gets you closer than copying nouns.",
+      "example": "Reference reads as: eye-level medium shot, overcast diffuse light, cool desaturated palette, ~85mm compression, calm mood -> build the prompt from those five observations."
+    },
+    {
+      "id": "lighting-vocab",
+      "group": "Descriptor libraries",
+      "title": "Lighting vocabulary",
+      "tags": ["lighting", "descriptors", "vocabulary", "mood"],
+      "body": "Lighting is the highest-leverage descriptor. Pair these with the Thesaurus tab to find the exact shade you want.\n\n**Quality:** soft / diffuse / hard / harsh / dappled / hazy / crisp.\n**Direction:** backlit / rim light / side light / top-down / under-lit / front-lit / three-quarter.\n**Time & source:** golden hour / blue hour / high noon / overcast / candlelit / neon / firelight / moonlight / studio softbox / window light.\n**Named setups:** Rembrandt lighting, chiaroscuro, high-key, low-key, split lighting, butterfly lighting.\n**Mood words:** dramatic, ethereal, moody, airy, somber, warm, clinical.",
+      "example": "soft window light from camera-left, gentle rim light on the hair, warm golden-hour glow, low-key with deep shadows"
+    },
+    {
+      "id": "camera-vocab",
+      "group": "Descriptor libraries",
+      "title": "Camera, lens & composition vocabulary",
+      "tags": ["camera", "lens", "composition", "framing", "descriptors"],
+      "body": "**Shot size:** extreme close-up / close-up / medium shot / cowboy shot / full shot / wide / establishing / aerial.\n**Angle:** eye-level / low-angle / high-angle / bird's-eye / worm's-eye / dutch tilt / over-the-shoulder.\n**Lens feel:** 24mm wide (expansive, slight distortion) / 35mm (documentary) / 50mm (natural) / 85mm (portrait, compressed) / 135mm (tight compression) / macro / fisheye / tilt-shift.\n**Depth & focus:** shallow depth of field / deep focus / bokeh / rack focus / everything sharp.\n**Composition:** rule of thirds / centered / symmetrical / leading lines / negative space / foreground framing / golden ratio.",
+      "example": "low-angle wide establishing shot, 24mm, deep focus, strong leading lines, subject on the left third"
+    },
+    {
+      "id": "style-vocab",
+      "group": "Descriptor libraries",
+      "title": "Style & medium vocabulary",
+      "tags": ["style", "medium", "art", "descriptors", "render"],
+      "body": "**Photographic:** 35mm film, medium format, Polaroid, cinematic still, editorial, documentary, product photography, long exposure.\n**Illustration:** watercolor, gouache, ink wash, cel-shaded, flat vector, children's-book, storyboard, concept art, line art.\n**Painting:** oil on canvas, impasto, alla prima, plein air, and movements — impressionism, art nouveau, ukiyo-e, baroque, surrealism.\n**3D / digital:** octane render, unreal engine, claymation, low-poly, isometric, blender cycles, physically-based render.\n**Modifiers:** grainy, matte, glossy, painterly, photoreal, stylized, minimalist, maximalist.\n\nNaming a real medium or movement is more reliable than 'artistic'. On SD 1.5 these are strong; on Nano Banana, phrase them as 'in the style of a 35mm film photograph.'",
+      "example": "cinematic still, 35mm film grain, muted palette, anamorphic, shot like a 1970s thriller"
+    },
+    {
+      "id": "troubleshoot",
+      "group": "Troubleshooting",
+      "title": "Common problems and fixes",
+      "tags": ["troubleshooting", "fixes", "anatomy", "duplication"],
+      "body": "- **Duplicated subjects / two heads (SD 1.5):** resolution too far from 512, or conflicting composition terms. Generate near 512 + hires-fix; simplify framing.\n- **Ignoring a concept:** raise its weight to ~1.2 (SD) or restate it as the priority (Nano Banana). Move it earlier in the prompt.\n- **Mushy, muddy image:** CFG too high or too many stacked emphases. Lower CFG to 6-7; strip redundant adjectives.\n- **Wrong mood:** you probably under-specified lighting. Add a lighting clause before adding more nouns.\n- **A word just won't render right:** use the Reword tab for concrete synonyms — models have uneven associations, and a near-synonym often lands where the original failed.\n- **Reference not matching:** stop describing nouns and start describing lighting + lens + angle; use ControlNet/img2img or reference-editing for structure.",
+      "example": "Concept ignored? Move it first and weight it: '(subject:1.2), ...rest of prompt'"
+    }
+  ]
+}

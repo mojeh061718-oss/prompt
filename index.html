@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#4f46e5" />
+  <title>Lexicon &amp; Prompt Studio</title>
+  <meta name="description" content="Offline thesaurus, dictionary, and image-prompting reference." />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon-192.png" type="image/png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">Lexicon<span class="dot">.</span> <em>&amp; Prompt Studio</em></span>
+    </div>
+    <button id="installBtn" class="install-btn" hidden>Install app</button>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab is-active" data-tab="lookup" role="tab">Thesaurus</button>
+    <button class="tab" data-tab="reword" role="tab">Reword</button>
+    <button class="tab" data-tab="guide" role="tab">Prompt Guide</button>
+  </nav>
+
+  <main>
+    <!-- LOADING -->
+    <div id="loading" class="loading">
+      <div class="spinner" aria-hidden="true"></div>
+      <p id="loadingText">Loading offline dictionary…</p>
+    </div>
+
+    <!-- THESAURUS -->
+    <section id="tab-lookup" class="panel is-active" hidden>
+      <div class="search-wrap">
+        <input id="searchInput" class="search" type="search" autocomplete="off"
+               autocapitalize="off" spellcheck="false"
+               placeholder="Look up a word — definitions & synonyms" />
+        <div id="suggestions" class="suggestions" hidden></div>
+      </div>
+      <div id="lookupResults" class="results"></div>
+    </section>
+
+    <!-- REWORD -->
+    <section id="tab-reword" class="panel" hidden>
+      <p class="hint">Paste a prompt and tap any word for alternatives, or use the
+        quick box to find many ways to say a single term.</p>
+
+      <div class="reword-quick">
+        <input id="quickWord" class="search" type="search" autocomplete="off"
+               autocapitalize="off" spellcheck="false"
+               placeholder="Many ways to say… (e.g. bright, weathered, calm)" />
+        <div class="toggle-row">
+          <label class="chk"><input type="checkbox" id="broaden" checked /> Broaden (include near-synonyms)</label>
+        </div>
+        <div id="quickResults" class="results"></div>
+      </div>
+
+      <hr class="sep" />
+
+      <label class="field-label" for="promptBox">Your prompt</label>
+      <textarea id="promptBox" class="prompt-box" rows="4"
+        placeholder="e.g. wide shot of a weathered fishing boat at a misty harbor at dawn, soft golden light, muted teal palette, 35mm film"></textarea>
+      <div class="btn-row">
+        <button id="tokenizeBtn" class="btn">Break into words</button>
+        <button id="variationsBtn" class="btn btn-ghost">Suggest 3 variations</button>
+        <button id="copyPromptBtn" class="btn btn-ghost">Copy prompt</button>
+      </div>
+      <div id="tokenized" class="tokenized"></div>
+      <div id="swapPanel" class="swap-panel" hidden></div>
+      <div id="variations" class="variations"></div>
+    </section>
+
+    <!-- GUIDE -->
+    <section id="tab-guide" class="panel" hidden>
+      <div class="search-wrap">
+        <input id="guideSearch" class="search" type="search" autocomplete="off"
+               placeholder="Search the prompting guide (sd1.5, nano banana, lighting…)" />
+      </div>
+      <div id="guideResults" class="guide"></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span id="footStats"></span>
+    <span class="foot-sep">·</span>
+    <span>Works fully offline · Data: Princeton WordNet 3.1</span>
+  </footer>
+
+  <script src="js/wordnet.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
